@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FINSIGHT — Business Analytics</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="authView" class="auth-wrap">
+    <section class="auth-card">
+      <div class="brand"><span class="brand-mark">F</span><span>FINSIGHT</span></div>
+      <p class="eyebrow">BUSINESS ANALYTICS</p>
+      <h1 id="authTitle">Masuk ke akun</h1>
+      <p class="muted">Kelola dan analisis keuangan usaha dengan perhitungan otomatis.</p>
+      <div class="tabs">
+        <button id="loginTab" class="tab active" type="button">Masuk</button>
+        <button id="registerTab" class="tab" type="button">Buat akun</button>
+      </div>
+      <form id="authForm">
+        <div id="nameField" class="field hidden"><label>Nama lengkap</label><input id="fullName" autocomplete="name" placeholder="Nama lengkap"></div>
+        <div id="businessField" class="field hidden"><label>Nama usaha</label><input id="businessName" placeholder="Nama usaha"></div>
+        <div id="kindField" class="field hidden"><label>Jenis usaha</label><input id="businessKind" placeholder="Contoh: Kuliner"></div>
+        <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
+        <div class="field"><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Minimal 6 karakter"></div>
+        <button class="primary full" id="authSubmit" type="submit">Masuk</button>
+      </form>
+      <p id="authMessage" class="message" role="status"></p>
+      <p class="tiny muted">Data keuangan disimpan secara terpisah untuk setiap akun pengguna.</p>
+    </section>
+  </main>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">F</span><span>FINSIGHT</span></div>
+      <p class="side-label">MENU UTAMA</p>
+      <button class="nav active" data-page="dashboard">▦ <span>Dashboard</span></button>
+      <button class="nav" data-page="entries">＋ <span>Data Keuangan</span></button>
+      <button class="nav" data-page="analysis">▥ <span>Analisis Keuangan</span></button>
+      <button class="nav" data-page="reports">▤ <span>Laporan</span></button>
+      <div class="side-bottom">
+        <div class="user-mini"><div class="avatar" id="avatar">F</div><div><b id="sideUser">Pengguna</b><small id="sideBusiness">Usaha</small></div></div>
+        <button id="logoutBtn" class="logout">Keluar ↗</button>
+      </div>
+    </aside>
+
+    <section class="main">
+      <header class="topbar"><div><span class="eyebrow">FINANCIAL OVERVIEW</span><h2 id="pageTitle">Dashboard</h2></div><div class="top-user"><span id="topBusiness">Usaha Anda</span><span class="avatar small" id="topAvatar">F</span></div></header>
+
+      <section class="page" id="dashboardPage">
+        <div class="welcome"><div><h3 id="welcomeTitle">Ringkasan usaha</h3><p class="muted">Pantau kondisi keuangan usaha Anda.</p></div><button class="primary" data-goto="entries">＋ Tambah data</button></div>
+        <div class="stats">
+          <article class="stat"><span>Total Pendapatan</span><strong id="incomeTotal">Rp0</strong><small>Akumulasi pemasukan</small></article>
+          <article class="stat"><span>Total Pengeluaran</span><strong id="expenseTotal">Rp0</strong><small>Akumulasi biaya</small></article>
+          <article class="stat"><span>Laba / Rugi</span><strong id="profitTotal">Rp0</strong><small>Pendapatan dikurangi pengeluaran</small></article>
+          <article class="stat"><span>Total Aset</span><strong id="assetTotal">Rp0</strong><small>Aset yang dicatat</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-head"><div><h3>Ringkasan arus usaha</h3><p class="muted">Perbandingan pendapatan dan pengeluaran</p></div></div><div class="bar-chart" id="barChart"><div class="empty">Tambahkan data untuk melihat ringkasan.</div></div><div class="legend"><span><i class="dot green"></i>Pendapatan</span><span><i class="dot purple"></i>Pengeluaran</span></div></article>
+          <article class="panel"><h3>Informasi usaha</h3><div class="info-row"><span>Nama usaha</span><b id="infoBusiness">—</b></div><div class="info-row"><span>Jenis usaha</span><b id="infoKind">—</b></div><div class="info-row"><span>Jumlah catatan</span><b id="entryCount">0</b></div><div class="info-row"><span>Status</span><b class="status">Aktif</b></div></article>
+        </div>
+        <article class="panel"><div class="panel-head"><div><h3>Data terbaru</h3><p class="muted">Lima catatan terakhir</p></div><button class="text-btn" data-goto="entries">Lihat semua →</button></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Jumlah</th></tr></thead><tbody id="recentRows"><tr><td colspan="4" class="empty">Belum ada data.</td></tr></tbody></table></div></article>
+      </section>
+
+      <section class="page hidden" id="entriesPage">
+        <div class="welcome"><div><h3>Catatan keuangan</h3><p class="muted">Masukkan transaksi dan posisi keuangan usaha.</p></div></div>
+        <article class="panel">
+          <h3>Tambah data keuangan</h3>
+          <form id="entryForm" class="entry-form">
+            <div class="field"><label>Jenis data</label><select id="entryType" required><option value="income">Pendapatan</option><option value="expense">Pengeluaran</option><option value="asset">Aset</option><option value="liability">Utang / Kewajiban</option></select></div>
+            <div class="field"><label>Tanggal</label><input id="entryDate" type="date" required></div>
+            <div class="field wide"><label>Keterangan</label><input id="description" required maxlength="120" placeholder="Contoh: Penjualan harian"></div>
+            <div class="field"><label>Jumlah (Rp)</label><input id="amount" type="number" min="1" step="1" required placeholder="Contoh: 150000"></div>
+            <div class="field align-end"><button class="primary full" type="submit">Simpan data</button></div>
+          </form>
+          <p id="entryMessage" class="message"></p>
+        </article>
+        <article class="panel"><div class="panel-head"><h3>Semua catatan</h3><button id="refreshBtn" class="text-btn">Muat ulang ↻</button></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Jumlah</th><th></th></tr></thead><tbody id="allRows"><tr><td colspan="5" class="empty">Memuat data...</td></tr></tbody></table></div></article>
+      </section>
+
+      <section class="page hidden" id="analysisPage">
+        <div class="welcome"><div><h3>Analisis keuangan</h3><p class="muted">Hasil dihitung langsung dari data yang Anda masukkan, tanpa AI.</p></div></div>
+        <div class="stats">
+          <article class="stat"><span>Laba Bersih</span><strong id="aProfit">Rp0</strong><small>Pendapatan − Pengeluaran</small></article>
+          <article class="stat"><span>Margin Laba</span><strong id="aMargin">0%</strong><small>Laba bersih ÷ pendapatan</small></article>
+          <article class="stat"><span>Debt to Asset</span><strong id="aDta">0%</strong><small>Total utang ÷ total aset</small></article>
+          <article class="stat"><span>Ekuitas Sederhana</span><strong id="aEquity">Rp0</strong><small>Total aset − total utang</small></article>
+        </div>
+        <article class="panel"><h3>Interpretasi otomatis berbasis aturan</h3><div id="interpretations" class="interpretations"><p>Masukkan data keuangan untuk melihat interpretasi.</p></div><p class="tiny muted">Catatan: rasio dihitung berdasarkan catatan yang tersedia. Hasil bukan audit atau penilaian profesional. Margin laba tidak dapat dihitung jika pendapatan nol.</p></article>
+      </section>
+
+      <section class="page hidden" id="reportsPage">
+        <div class="welcome"><div><h3>Laporan keuangan</h3><p class="muted">Unduh ringkasan catatan usaha dalam format CSV.</p></div><button id="csvBtn" class="primary">Unduh CSV ↓</button></div>
+        <article class="panel"><h3>Ringkasan laporan</h3><div class="info-row"><span>Pendapatan</span><b id="rIncome">Rp0</b></div><div class="info-row"><span>Pengeluaran</span><b id="rExpense">Rp0</b></div><div class="info-row"><span>Laba / Rugi</span><b id="rProfit">Rp0</b></div><div class="info-row"><span>Aset</span><b id="rAsset">Rp0</b></div><div class="info-row"><span>Utang</span><b id="rLiability">Rp0</b></div></article>
+      </section>
+      <footer>FINSIGHT Business Analytics · Perhitungan otomatis, tanpa AI.</footer>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
